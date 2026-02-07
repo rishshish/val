@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Will you be my Valentine?</title>
+    
+    <!-- Cute Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* --- Base & Typography --- */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-handwriting {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* --- Floating Hearts Background --- */
+        .heart-bg {
+            position: absolute;
+            bottom: -10vh;
+            background-color: transparent;
+            font-size: 2rem;
+            animation: float 15s infinite linear;
+            z-index: 0;
+            opacity: 0.6;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Glassmorphism Card --- */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 18px 60px rgba(255, 105, 180, 0.25);
+            transition: all 0.5s ease;
+        }
+
+        /* --- Animations --- */
+        .wiggle {
+            animation: wiggle 2s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes wiggle {
+            0%, 7% { transform: rotateZ(0); }
+            15% { transform: rotateZ(-5deg); }
+            20% { transform: rotateZ(10deg); }
+            25% { transform: rotateZ(-10deg); }
+            30% { transform: rotateZ(6deg); }
+            35%, 100% { transform: rotateZ(0); }
+        }
+
+        .pop-in {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Button Interaction Zone --- */
+        #zone {
+            position: relative;
+            width: 100%;
+            height: 140px; /* Space for buttons to move */
+            margin-top: 1rem;
+            touch-action: none; /* Prevents scrolling while tapping */
+        }
+
+        /* Smooth button transitions */
+        button {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Background Container -->
+    <div id="background-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Main Content Card -->
+    <main class="glass-panel relative z-10 p-8 rounded-3xl text-center max-w-lg w-[90vw] flex flex-col items-center">
+        
+        <!-- Emoticon Section -->
+        <div class="mb-4">
+            <span class="text-7xl wiggle drop-shadow-md">🐻</span>
+        </div>
+
+        <!-- Question -->
+        <h1 id="question" class="font-handwriting text-4xl sm:text-5xl text-pink-500 mb-2 drop-shadow-sm leading-tight">
+            siddharth <br> will you be my valentine?
+        </h1>
+        
+        <!-- Interactive Area -->
+        <div id="interaction-area" class="w-full flex flex-col items-center transition-all duration-500">
+            <p id="hint" class="text-gray-500 text-sm mt-2 opacity-80"></p>
+
+            <div id="zone">
+                <!-- Yes Button -->
+                <button id="yesBtn" class="absolute left-[15%] top-1/2 -translate-y-1/2 bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg text-xl z-20">
+                    Yes
+                </button>
+                
+                <!-- No Button -->
+                <button id="noBtn" class="absolute left-[60%] top-1/2 -translate-y-1/2 bg-white hover:bg-gray-50 text-gray-500 font-bold py-3 px-8 rounded-full shadow-md border border-gray-200 text-xl cursor-pointer">
+                    No
+                </button>
+            </div>
+            
+            <div id="mobile-hint" class="text-xs text-pink-300 mt-[-10px] opacity-0 transition-opacity">
+                (nice try 😈)
+            </div>
+        </div>
+
+        <!-- Result Section (Hidden by default) -->
+        <div id="result" class="hidden flex-col items-center justify-center mt-4">
+            <h2 class="font-handwriting text-4xl text-pink-600 mb-4 animate-bounce">YAY! 🎉</h2>
+            <div class="relative w-full rounded-xl overflow-hidden shadow-lg border-4 border-white">
+                <img 
+                    src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnhnY25xdDlqZjVxOHRqNXkyZHRjeWRtMml6ZWxpNzN0NmFkNWJzdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9ZsHoKnjg4ykx3mzTR/giphy.gif" 
+                    alt="Cute Celebration" 
+                    class="w-full h-auto"
+                >
+            </div>
+            <p class="mt-4 text-gray-600 font-semibold">See you soon! 🥰</p>
+        </div>
+
+    </main>
+
+    <script>
+        /* --- 1. Background Floating Hearts Logic --- */
+        function createHearts() {
+            const container = document.getElementById('background-container');
+            const emojis = ['❤️', '💖', '💕', '🌸', '🧁', '💌'];
+
+            // Create initial hearts
+            for (let i = 0; i < 20; i++) {
+                spawnHeart(container, emojis);
+            }
+        }
+
+        function spawnHeart(container, emojis) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            // Random positioning
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 5 + 10) + 's'; 
+            heart.style.animationDelay = '-' + (Math.random() * 15) + 's'; // Start at random times
+            heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+            
+            container.appendChild(heart);
+        }
+
+        createHearts();
+
+        /* --- 2. Button Interaction Logic --- */
+        const zone = document.getElementById("zone");
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+        const hint = document.getElementById("hint");
+        const mobileHint = document.getElementById("mobile-hint");
+        const interactionArea = document.getElementById("interaction-area");
+        const question = document.getElementById("question");
+        const result = document.getElementById("result");
+
+        let yesScale = 1;
+
+        function growYes() {
+            yesScale += 0.1;
+            yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+        }
+
+        function moveNoBtn(x, y) {
+            const zRect = zone.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // Calculate distance from cursor/touch to center of button
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+            
+            // Standardizing distance logic
+            const distX = btnCenterX - x;
+            const distY = btnCenterY - y;
+            const distance = Math.sqrt(distX * distX + distY * distY);
+
+            // If cursor is too close (< 120px), move the button
+            if (distance < 120) {
+                const maxLeft = zRect.width - btnRect.width;
+                const maxTop = zRect.height - btnRect.height;
+                const yesRect = yesBtn.getBoundingClientRect(); // Get current Yes button size/pos
+
+                let newLeft, newTop;
+                let isOverlapping = true;
+                let attempts = 0;
+
+                // Try up to 20 times to find a non-overlapping spot
+                while (isOverlapping && attempts < 20) {
+                    newLeft = Math.random() * maxLeft;
+                    newTop = Math.random() * maxTop;
+
+                    // Calculate proposed screen coordinates for No button
+                    const proposedRect = {
+                        left: zRect.left + newLeft,
+                        top: zRect.top + newTop,
+                        right: zRect.left + newLeft + btnRect.width,
+                        bottom: zRect.top + newTop + btnRect.height
+                    };
+
+                    // Check intersection with Yes button (with padding)
+                    const padding = 10;
+                    const overlap = !(proposedRect.right < yesRect.left - padding || 
+                                      proposedRect.left > yesRect.right + padding || 
+                                      proposedRect.bottom < yesRect.top - padding || 
+                                      proposedRect.top > yesRect.bottom + padding);
+
+                    if (!overlap) {
+                        isOverlapping = false;
+                    }
+                    attempts++;
+                }
+
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = `${newLeft}px`;
+                noBtn.style.top = `${newTop}px`;
+                
+                // Reset transform to avoid conflicts with centering
+                noBtn.style.transform = 'none'; 
+                
+                growYes();
+                mobileHint.style.opacity = "1";
+            }
+        }
+
+        // Mouse interaction (Desktop)
+        zone.addEventListener("mousemove", (e) => {
+            moveNoBtn(e.clientX, e.clientY);
+        });
+
+        // Touch interaction (Mobile) - "Runs away" on tap attempt
+        noBtn.addEventListener("touchstart", (e) => {
+            e.preventDefault(); // Prevent clicking
+            const touch = e.touches[0];
+            moveNoBtn(touch.clientX, touch.clientY);
+        });
+        
+        // Also handle hover/focus for accessibility/edge cases
+        noBtn.addEventListener("mouseover", () => {
+            const rect = noBtn.getBoundingClientRect();
+            moveNoBtn(rect.left, rect.top);
+        });
+
+        /* --- 3. Success Logic --- */
+        yesBtn.addEventListener("click", () => {
+            // Hide interaction area
+            interactionArea.style.display = 'none';
+            // Hide question
+            question.style.display = 'none';
+            
+            // Show result with animation
+            result.classList.remove('hidden');
+            result.classList.add('flex', 'pop-in');
+            
+            // Trigger Confetti
+            triggerConfetti();
+        });
+
+        /* --- 4. Confetti Logic --- */
+        const confettiCanvas = document.getElementById("confettiCanvas");
+        
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const myConfetti = confetti.create(confettiCanvas, {
+            resize: true,
+            useWorker: true
+        });
+
+        function triggerConfetti() {
+            // Initial explosion
+            myConfetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff69b4', '#ff1493', '#ffd700', '#ffffff']
+            });
+
+            // Follow up rain
+            setTimeout(() => {
+                myConfetti({
+                    particleCount: 100,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff69b4', '#ff1493']
+                });
+                myConfetti({
+                    particleCount: 100,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff69b4', '#ff1493']
+                });
+            }, 300);
+        }
+    </script>
+</body>
+</html>
